@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌨️ Olimpiadas de Patinaje - Países</title>
+<style>
+  /* 🔹 Fondo hielo y gradiente invierno */
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(to bottom, #e0f7fa, #b3e5fc);
+    color: #003366;
+  }
+
+  header {
+    text-align: center;
+    padding: 1rem;
+    background: linear-gradient(to right, #81d4fa, #0288d1);
+    color: white;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  }
+
+  h1 {
+    font-family: 'Georgia', serif;
+    font-size: 2rem;
+    margin-bottom: 0.2rem;
+    text-shadow: 2px 2px 5px #b3e5fc;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 1rem;
+    background: rgba(255,255,255,0.85);
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+  }
+
+  th, td {
+    border: 1px solid #0288d1;
+    padding: 0.5rem;
+    text-align: center;
+  }
+
+  th {
+    background: #0288d1;
+    color: white;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) {
+    background: rgba(3, 169, 244, 0.1);
+  }
+
+  input, select, button {
+    padding: 0.4rem 0.6rem;
+    margin: 0.3rem;
+    border-radius: 6px;
+    border: 1px solid #0288d1;
+    font-size: 0.9rem;
+  }
+
+  button {
+    background: #0288d1;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  button:hover {
+    background: #81d4fa;
+    color: #003366;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  }
+
+  .form-section {
+    margin-bottom: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  #mensaje {
+    text-align: center;
+    font-weight: bold;
+    padding: 0.5rem;
+    color: #d32f2f;
+  }
+
+  /* ❄️ Pequeños detalles de hielo y nieve */
+  body::after {
+    content: "⛸️❄️";
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    font-size: 2rem;
+    opacity: 0.3;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⛸️ Olimpiadas de Patinaje - Países</h1>
+  <p>¡Explora los países y sus PIB con estilo invernal!</p>
+</header>
+
+<div class="container">
+  <div class="form-section">
+    <label>Registros por página:
+      <select id="limit">
+        <option>5</option>
+        <option>10</option>
+        <option>20</option>
+      </select>
+    </label>
+    <button onclick="cargarPaises()">Cargar</button>
+    <button onclick="siguiente()">Siguiente</button>
+  </div>
+
+  <table id="tabla-paises">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Continente</th>
+        <th>Población</th>
+        <th>PIB 2019</th>
+        <th>PIB 2020</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="form-section">
+    <input id="nombre" placeholder="Nombre">
+    <input id="continente" placeholder="Continente">
+    <input id="poblacion" placeholder="Población">
+    <input id="pib2019" placeholder="PIB 2019">
+    <input id="pib2020" placeholder="PIB 2020">
+    <button onclick="agregarPais()">Agregar</button>
+  </div>
+
+  <div class="form-section">
+    <input id="nombreEliminar" placeholder="Nombre del país a eliminar">
+    <button onclick="eliminarPais()">Eliminar</button>
+  </div>
+
+  <p id="mensaje"></p>
+</div>
+
+<script>
+let offset = 0;
+const API = 'http://localhost:3000';
+
+async function cargarPaises() {
+  const limit = document.getElementById('limit').value;
+  const res = await fetch(`${API}/paises?limit=${limit}&offset=${offset}`);
+  const data = await res.json();
+  const tbody = document.querySelector('#tabla-paises tbody');
+  tbody.innerHTML = '';
+  data.forEach(p => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${p.nombre}</td><td>${p.continente}</td><td>${p.poblacion}</td><td>${p.pib_2019}</td><td>${p.pib_2020}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function siguiente() {
+  const limit = parseInt(document.getElementById('limit').value);
+  offset += limit;
+  cargarPaises();
+}
+
+async function agregarPais() {
+  const nombre = document.getElementById('nombre').value;
+  const continente = document.getElementById('continente').value;
+  const poblacion = document.getElementById('poblacion').value;
+  const pib_2019 = document.getElementById('pib2019').value;
+  const pib_2020 = document.getElementById('pib2020').value;
+
+  const res = await fetch(`${API}/paises`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({nombre, continente, poblacion, pib_2019, pib_2020})
+  });
+  const data = await res.json();
+  document.getElementById('mensaje').textContent = data.error || data.message;
+  cargarPaises();
+}
+
+async function eliminarPais() {
+  const nombre = document.getElementById('nombreEliminar').value;
+  const res = await fetch(`${API}/paises/${nombre}`, { method: 'DELETE' });
+  const data = await res.json();
+  document.getElementById('mensaje').textContent = data.error || data.message;
+  cargarPaises();
+}
+</script>
+
+</body>
+</html>
